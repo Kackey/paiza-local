@@ -1,0 +1,24 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "paiza: test",
+      "type": "shell",
+      "command": "pz test",
+      "options": { "cwd": "${fileDirname}" },
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "paiza: download",
+      "type": "shell",
+      "command": "pz",
+      "args": ["download", "${input:url}"],
+      "options": { "cwd": "${workspaceFolder}/problems" },
+      "problemMatcher": []
+    }
+  ],
+  "inputs": [
+    { "id": "url", "type": "promptString", "description": "問題ページのURL" }
+  ]
+}
