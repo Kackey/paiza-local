@@ -13,8 +13,8 @@
       "label": "paiza: download",
       "type": "shell",
       "command": "pz",
-      "args": ["download", "${input:url}"],
-      "options": { "cwd": "${workspaceFolder}/problems" },
+      "args": ["download", "--dir", "problems", "${input:url}"],
+      "options": { "cwd": "${workspaceFolder}" },
       "problemMatcher": []
     }
   ],

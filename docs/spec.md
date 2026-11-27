@@ -39,7 +39,7 @@ paiza-local/
 
 ## VSCode連携
 - `paiza: test` … いま開いているファイルのフォルダ（`${fileDirname}`）で `pz test` を実行する。既定のテストタスク
-- `paiza: download` … 入力ボックスでURLを受け取り、`problems/` で `pz download <URL>` を実行する
+- `paiza: download` … 入力ボックスでURLを受け取り、リポジトリ直下で `pz download --dir problems <URL>` を実行する
 
 ## 公開方針
 - 公開するのはツール、テンプレート、ドキュメント、VSCode設定のみ
