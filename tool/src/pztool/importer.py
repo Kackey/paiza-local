@@ -1,16 +1,17 @@
-"""pz download: 問題フォルダを作り、入出力例とテンプレートを書き出す。"""
+"""pz import: 問題フォルダを作り、入出力例とテンプレートを書き出す。"""
 
 from __future__ import annotations
 
 import json
 import re
+import os
 import shutil
+import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .fetch import fetch_html, get_cookie
-from .parse import Problem, parse_problem
+from .parse import Problem, parse_clipboard, parse_problem
 
 _UNSAFE = re.compile(r'[\\/:*?"<>|\s]+')
 
@@ -52,7 +53,7 @@ def write_problem(problem: Problem, base: Path, url: str) -> Path:
         "id": problem.problem_id,
         "name": problem.name,
         "samples": len(problem.samples),
-        "fetched_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "imported_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     }
     (problem_dir / "problem.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
@@ -61,19 +62,30 @@ def write_problem(problem: Problem, base: Path, url: str) -> Path:
     return problem_dir
 
 
-def download(url: str, base: Path, html_file: Path | None = None) -> int:
+def read_clipboard() -> str:
+    env = {**os.environ, "LANG": "en_US.UTF-8"}
+    commands = [["pbpaste"], ["wl-paste", "--no-newline"], ["xclip", "-selection", "clipboard", "-o"],
+                ["powershell.exe", "-NoProfile", "-Command", "Get-Clipboard -Raw"]]
+    for cmd in commands:
+        try:
+            out = subprocess.run(cmd, capture_output=True, env=env, check=True)
+        except (OSError, subprocess.CalledProcessError):
+            continue
+        return out.stdout.decode("utf-8", errors="replace")
+    raise OSError("クリップボードを読み取れませんでした")
+
+
+def import_problem(base: Path, html_file: Path | None = None, text: str | None = None) -> int:
     try:
         if html_file:
-            html = html_file.read_text(encoding="utf-8", errors="replace")
+            problem = parse_problem(html_file.read_text(encoding="utf-8", errors="replace"))
+            url = ""
         else:
-            html = fetch_html(url, get_cookie(base))
-        problem = parse_problem(html)
-    except ValueError as e:
-        print(f"抽出に失敗しました: {e}", file=sys.stderr)
-        print("ログインが必要なページの可能性があります。.env の PAIZA_COOKIE を確認してください。", file=sys.stderr)
-        return 1
-    except OSError as e:
-        print(f"取得に失敗しました: {e}", file=sys.stderr)
+            problem, url = parse_clipboard(text if text is not None else read_clipboard())
+    except (ValueError, OSError) as e:
+        print(f"取り込みに失敗しました: {e}", file=sys.stderr)
+        if not html_file:
+            print("ブラウザで問題ページを開き、ブックマークレットを実行してから、もう一度試してください。", file=sys.stderr)
         return 1
     write_problem(problem, base, url)
     return 0

@@ -1,7 +1,8 @@
-"""問題ページのHTMLから問題IDと名前、入出力例を抽出する。"""
+"""問題ページの内容（ブックマークレットのJSON、または保存したHTML）から問題IDと名前、入出力例を取り出す。"""
 
 from __future__ import annotations
 
+import json
 import re
 from dataclasses import dataclass, field
 from html.parser import HTMLParser
@@ -94,12 +95,9 @@ def _normalize_sample(text: str) -> str:
     return "\n".join(lines) + "\n" if lines else ""
 
 
-def parse_problem(html: str) -> Problem:
-    p = _Parser()
-    p.feed(html)
-
+def _build(title_candidates: list[str], blocks: list[tuple[str | None, str]]) -> Problem:
     id_name = None
-    for text in p.headings + [p.title.split("|")[0].split("の問題")[0]]:
+    for text in title_candidates:
         id_name = _split_id_name(text)
         if id_name:
             break
@@ -108,8 +106,8 @@ def parse_problem(html: str) -> Problem:
 
     inputs: dict[int, str] = {}
     outputs: dict[int, str] = {}
-    for title, body in p.blocks:
-        m = _SAMPLE.match(title or "")
+    for title, body in blocks:
+        m = _SAMPLE.match((title or "").strip())
         if not m:
             continue
         target = inputs if m.group(1) == "入力" else outputs
@@ -120,3 +118,27 @@ def parse_problem(html: str) -> Problem:
         raise ValueError("入出力例が見つかりませんでした")
     samples = [(inputs.get(n, ""), outputs.get(n, "")) for n in numbers]
     return Problem(id_name[0], id_name[1], samples)
+
+
+def _title_from_page_title(text: str) -> str:
+    return text.split("|")[0].split("の問題")[0]
+
+
+def parse_problem(html: str) -> Problem:
+    """ブラウザで保存した問題ページのHTMLから読み取る。"""
+    p = _Parser()
+    p.feed(html)
+    return _build(p.headings + [_title_from_page_title(p.title)], p.blocks)
+
+
+def parse_clipboard(text: str) -> tuple[Problem, str]:
+    """ブックマークレットがコピーしたJSONから読み取る。(問題, URL) を返す。"""
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError:
+        raise ValueError("クリップボードの内容がブックマークレットのデータではありません") from None
+    if not isinstance(data, dict) or data.get("source") != "paiza-local":
+        raise ValueError("クリップボードの内容がブックマークレットのデータではありません")
+    title = str(data.get("title", ""))
+    blocks = [(str(s.get("title", "")), str(s.get("body", ""))) for s in data.get("samples", [])]
+    return _build([title, _title_from_page_title(title)], blocks), str(data.get("url", ""))

@@ -23,16 +23,15 @@
       "problemMatcher": []
     },
     {
-      "label": "paiza: download",
+      "label": "paiza: import",
       "type": "shell",
       "command": "python3",
       "args": [
         "-m",
         "pztool",
-        "download",
+        "import",
         "--dir",
-        "problems",
-        "${input:url}"
+        "problems"
       ],
       "options": {
         "cwd": "${workspaceFolder}",
@@ -41,13 +40,23 @@
         }
       },
       "problemMatcher": []
-    }
-  ],
-  "inputs": [
+    },
     {
-      "id": "url",
-      "type": "promptString",
-      "description": "問題ページのURL"
+      "label": "paiza: bookmarklet",
+      "type": "shell",
+      "command": "python3",
+      "args": [
+        "-m",
+        "pztool",
+        "bookmarklet"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}",
+        "env": {
+          "PYTHONPATH": "${workspaceFolder}/tool/src"
+        }
+      },
+      "problemMatcher": []
     }
   ]
 }

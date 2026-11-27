@@ -12,7 +12,8 @@ paizaの問題をローカルのVSCodeで解くための非公式ツール。
 
 ## 公開・コミットのルール
 - このリポジトリは公開リポジトリ
-- problems/、.env、tool/tests/fixtures/local/ は公開しない（gitignore済み）。コミットに含めない
+- problems/、tool/tests/fixtures/local/ は公開しない（gitignore済み）。コミットに含めない
+- ツールからpaizaのサーバーへ自動アクセスしない（問題の取り込みはブラウザのブックマークレット経由）
 - README・ドキュメントは日本語で書く（英語版は作らない）
 - コミットメッセージは日本語で書く
 - 意味のある単位でコミットする
