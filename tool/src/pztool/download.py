@@ -1,5 +1,7 @@
 """pz download: 問題フォルダを作り、入出力例とテンプレートを書き出す。"""
 
+from __future__ import annotations
+
 import json
 import re
 import shutil

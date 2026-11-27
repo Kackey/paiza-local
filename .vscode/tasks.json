@@ -4,21 +4,50 @@
     {
       "label": "paiza: test",
       "type": "shell",
-      "command": "pz test",
-      "options": { "cwd": "${fileDirname}" },
-      "group": { "kind": "test", "isDefault": true },
+      "command": "python3",
+      "args": [
+        "-m",
+        "pztool",
+        "test"
+      ],
+      "options": {
+        "cwd": "${fileDirname}",
+        "env": {
+          "PYTHONPATH": "${workspaceFolder}/tool/src"
+        }
+      },
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      },
       "problemMatcher": []
     },
     {
       "label": "paiza: download",
       "type": "shell",
-      "command": "pz",
-      "args": ["download", "--dir", "problems", "${input:url}"],
-      "options": { "cwd": "${workspaceFolder}" },
+      "command": "python3",
+      "args": [
+        "-m",
+        "pztool",
+        "download",
+        "--dir",
+        "problems",
+        "${input:url}"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}",
+        "env": {
+          "PYTHONPATH": "${workspaceFolder}/tool/src"
+        }
+      },
       "problemMatcher": []
     }
   ],
   "inputs": [
-    { "id": "url", "type": "promptString", "description": "問題ページのURL" }
+    {
+      "id": "url",
+      "type": "promptString",
+      "description": "問題ページのURL"
+    }
   ]
 }

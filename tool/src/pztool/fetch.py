@@ -1,5 +1,7 @@
 """問題ページの取得。.env の PAIZA_COOKIE を付けて1回だけリクエストする。"""
 
+from __future__ import annotations
+
 import os
 import urllib.request
 from pathlib import Path

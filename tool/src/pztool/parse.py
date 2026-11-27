@@ -1,5 +1,7 @@
 """問題ページのHTMLから問題IDと名前、入出力例を抽出する。"""
 
+from __future__ import annotations
+
 import re
 from dataclasses import dataclass, field
 from html.parser import HTMLParser

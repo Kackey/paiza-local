@@ -13,16 +13,17 @@ paizaの問題をブラウザではなくローカルのVSCodeで解くための
 
 ## セットアップ
 
+必要なもの: Python 3.9 以上（`python3 --version` で確認できます）。追加のライブラリやインストールは不要です。
+
 ```sh
 git clone https://github.com/Kackey/paiza-local.git
 cd paiza-local
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -e tool
 cp .env.example .env
 ```
 
-VSCodeでこのフォルダを開き、Pythonインタプリタに `.venv` を選んでください。
+VSCodeでこのフォルダを開けば、タスクから使えます。
+
+ターミナルから `pz` コマンドとして使いたい場合は、任意で `pip install -e tool` してください（VSCodeのタスクには不要です）。
 
 ### Cookieの設定
 

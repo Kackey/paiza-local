@@ -10,7 +10,7 @@
 - 問題ページURLからの入出力例の取得とテストケースファイル化
 - 問題フォルダの雛形生成
 - 1問題分のテスト実行と結果表示
-- VSCodeタスクからの実行
+- VSCodeタスクからの実行（インストール不要、`PYTHONPATH` でツールを読み込む）
 
 対象外:
 - 全問題の一括テスト
@@ -38,8 +38,8 @@ paiza-local/
 ```
 
 ## VSCode連携
-- `paiza: test` … いま開いているファイルのフォルダ（`${fileDirname}`）で `pz test` を実行する。既定のテストタスク
-- `paiza: download` … 入力ボックスでURLを受け取り、リポジトリ直下で `pz download --dir problems <URL>` を実行する
+- `paiza: test` … いま開いているファイルのフォルダ（`${fileDirname}`）で `python3 -m pztool test` を実行する。既定のテストタスク
+- `paiza: download` … 入力ボックスでURLを受け取り、リポジトリ直下で `python3 -m pztool download --dir problems <URL>` を実行する
 
 ## 公開方針
 - 公開するのはツール、テンプレート、ドキュメント、VSCode設定のみ
