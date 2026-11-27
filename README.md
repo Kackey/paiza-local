@@ -95,6 +95,42 @@ problems/
 - 割り当てたキーが他の機能や拡張機能と重なっていないかは、コマンドパレットの「Preferences: Open Keyboard Shortcuts」でキーを入力して確認できます
 - 「Tasks: Run Test Task」は、`main.py` を開いた状態で実行してください（開いているファイルのフォルダの問題がテストされます）
 
+### 解答コードをGitHubで管理する
+
+`problems/`（問題と解答）は公開しないよう `.gitignore` に登録しているため、このリポジトリのままでは解答をコミットできません。解答もGitHubで管理したい場合は、このリポジトリをコピーした**privateリポジトリ**を作り、このリポジトリを `upstream` として登録する方法がおすすめです。ツールの更新は `upstream` から取り込めます。
+
+GitHubの「Fork」は、publicリポジトリから作るとFork先もpublicになるため、この用途には使えません。
+
+#### 準備（初回のみ）
+
+1. GitHubで空のprivateリポジトリを作る（例: `paiza-practice`。README・.gitignore・ライセンスは追加しない）
+2. このリポジトリを別名でクローンし、接続先を付け替える
+
+   ```sh
+   git clone https://github.com/Kackey/paiza-local.git paiza-practice
+   cd paiza-practice
+   git remote rename origin upstream
+   git remote set-url --push upstream no_push
+   git remote add origin git@github.com:<あなたのユーザー名>/paiza-practice.git
+   ```
+
+   `git remote set-url --push upstream no_push` は、解答を誤ってこのpublicリポジトリへpushしないための設定です（`upstream` からの取り込みには影響しません）。
+
+3. `.gitignore` から `problems/` の行を削除する
+4. `CLAUDE.md` の「公開・コミットのルール」を、privateリポジトリ用に書き換える（例: 「problems/ は解答の記録としてコミットする」）。書き換えないと、Claude が `problems/` をコミットしないように振る舞います
+5. コミットして `git push -u origin main`
+
+#### ツールの更新を取り込む
+
+```sh
+git pull upstream main
+git push origin main
+```
+
+SourceTreeの場合は、「プル」で「プルするリモートリポジトリ」を `upstream` にして取り込み、「プッシュ」で `origin` に送ります。
+
+ツールの改善はこのリポジトリ側で行い、privateリポジトリでは `problems/` だけを触るようにすると、取り込み時の衝突（コンフリクト）がほぼ起きません。手順3・4で書き換えた `.gitignore` と `CLAUDE.md` が衝突した場合は、privateリポジトリ用の内容を残してください。
+
 ## Claudeとの協業について
 
 このリポジトリは #KackeyAI の取り組みとして、Claude と協業して設計・実装しています。
@@ -108,7 +144,7 @@ problems/
 - 本ツールは paiza 公式のものではありません。
 - paiza の利用規約を確認のうえ、自己責任でご利用ください。
 - 本ツールはpaizaのサーバーに自動でアクセスしません。入出力例は、自分でブラウザに開いたページから取り込みます。
-- `problems/` フォルダ（問題の入出力例や解答）は公開しないよう `.gitignore` に登録しています。
+- `problems/` フォルダ（問題の入出力例や解答）は公開しないよう `.gitignore` に登録しています。解答を管理したい場合は [解答コードをGitHubで管理する](#解答コードをgithubで管理する) を参照してください。
 
 ## ライセンス
 
