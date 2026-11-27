@@ -5,6 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "pztool"
 version = "0.1.0"
+license = { text = "MIT" }
 description = "paizaの問題をローカルで解くための非公式ツール"
 requires-python = ">=3.9"
 
